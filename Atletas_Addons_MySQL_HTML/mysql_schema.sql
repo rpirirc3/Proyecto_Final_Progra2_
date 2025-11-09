@@ -1,0 +1,34 @@
+CREATE DATABASE IF NOT EXISTS atletasdb CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
+USE atletasdb;
+
+CREATE TABLE IF NOT EXISTS athlete (
+  id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  nombre VARCHAR(120) NOT NULL,
+  edad INT NOT NULL,
+  disciplina VARCHAR(100) NOT NULL,
+  departamento VARCHAR(100) NOT NULL,
+  nacionalidad VARCHAR(100) NOT NULL,
+  fecha_ingreso DATE NOT NULL
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS training (
+  id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  fecha DATE NOT NULL,
+  tipo VARCHAR(100) NOT NULL,
+  valor DECIMAL(10,2) NOT NULL,
+  ubicacion VARCHAR(120) NOT NULL,
+  pais VARCHAR(80),
+  athlete_id BIGINT NOT NULL,
+  CONSTRAINT fk_training_athlete FOREIGN KEY (athlete_id) REFERENCES athlete(id)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS app_user (
+  id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  username VARCHAR(80) NOT NULL UNIQUE,
+  password VARCHAR(200) NOT NULL,
+  role VARCHAR(30) NOT NULL
+) ENGINE=InnoDB;
+
+INSERT INTO app_user (username, password, role)
+VALUES ('admin', 'admin', 'ADMIN')
+ON DUPLICATE KEY UPDATE username=VALUES(username);

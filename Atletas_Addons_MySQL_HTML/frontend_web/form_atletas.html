@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Registro de Atletas</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 760px; margin: 20px auto; }
+    h1 { margin-bottom: 6px; }
+    form { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+    label { display: block; font-weight: bold; margin-bottom: 4px; }
+    input { width: 100%; padding: 8px; }
+    .full { grid-column: 1 / -1; }
+    button { padding: 10px 16px; cursor: pointer; }
+    pre { background: #111; color: #9f9; padding: 12px; overflow: auto; }
+    .row { display: flex; gap: 10px; align-items: center; margin-top: 10px; }
+    .success { color: #0a8a0a; }
+    .error { color: #b30000; }
+    .bar { background:#f3f3f3; padding:8px; border-radius:8px; margin-top:8px; }
+  </style>
+</head>
+<body>
+
+  <h1>Registro de Atletas</h1>
+  <div class="bar">API destino: <code id="apiUrl">http://localhost:8080/api/atletas</code></div>
+
+  <form id="formAtleta">
+    <div>
+      <label>Nombre</label>
+      <input type="text" id="nombre" required placeholder="Carlos López" />
+    </div>
+    <div>
+      <label>Edad</label>
+      <input type="number" id="edad" required min="1" placeholder="25" />
+    </div>
+
+    <div>
+      <label>Disciplina</label>
+      <input type="text" id="disciplina" required placeholder="Natación" />
+    </div>
+    <div>
+      <label>Departamento</label>
+      <input type="text" id="departamento" required placeholder="Guatemala" />
+    </div>
+
+    <div>
+      <label>Nacionalidad</label>
+      <input type="text" id="nacionalidad" required placeholder="Guatemalteco" />
+    </div>
+    <div>
+      <label>Fecha ingreso (YYYY-MM-DD)</label>
+      <input type="date" id="fecha_ingreso" required />
+    </div>
+
+    <div class="full row">
+      <button type="submit">Guardar atleta</button>
+      <button type="button" id="btnListar">Listar atletas</button>
+      <button type="button" id="btnLimpiar">Limpiar</button>
+    </div>
+  </form>
+
+  <h3>Respuesta</h3>
+  <pre id="out">{ }</pre>
+
+  <script>
+    const API = "http://localhost:8080/api/atletas";
+    const out = document.getElementById("out");
+    document.getElementById("apiUrl").textContent = API;
+
+    function print(obj, cls = "") {
+      out.className = cls;
+      out.textContent = JSON.stringify(obj, null, 2);
+    }
+
+    document.getElementById("btnLimpiar").addEventListener("click", () => {
+      document.getElementById("formAtleta").reset();
+      print({});
+    });
+
+    document.getElementById("formAtleta").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const data = {
+        nombre: document.getElementById("nombre").value.trim(),
+        edad: Number(document.getElementById("edad").value),
+        disciplina: document.getElementById("disciplina").value.trim(),
+        departamento: document.getElementById("departamento").value.trim(),
+        nacionalidad: document.getElementById("nacionalidad").value.trim(),
+        fecha_ingreso: document.getElementById("fecha_ingreso").value
+      };
+
+      try {
+        const res = await fetch(API, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data)
+        });
+        const json = await res.json();
+        if (!res.ok) throw json;
+        print(json, "success");
+      } catch (err) {
+        print(err, "error");
+      }
+    });
+
+    document.getElementById("btnListar").addEventListener("click", async () => {
+      try {
+        const res = await fetch(API);
+        const json = await res.json();
+        if (!res.ok) throw json;
+        print(json);
+      } catch (err) {
+        print(err, "error");
+      }
+    });
+  </script>
+</body>
+</html>

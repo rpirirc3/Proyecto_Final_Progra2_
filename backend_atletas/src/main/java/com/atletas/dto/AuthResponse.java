@@ -1,0 +1,1 @@
+package com.atletas.dto; public record AuthResponse(String token) {}
