@@ -1,36 +1,95 @@
 package com.atletas.controller;
 
+import com.atletas.dto.AthleteStatsDto;
+import com.atletas.model.Athlete;
 import com.atletas.model.Training;
-import com.atletas.repository.TrainingRepository;
+import com.atletas.service.AthleteService;
+import com.atletas.service.TrainingService;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import java.util.Comparator;
-import java.util.DoubleSummaryStatistics;
+
 import java.util.List;
-import java.util.Map;
 
 @RestController
 @RequestMapping("/api/estadisticas")
 public class StatsController {
-    private final TrainingRepository repo;
-    public StatsController(TrainingRepository r){this.repo=r;}
 
-    @GetMapping("/historial/{athleteId}")
-    public List<Training> historial(@PathVariable Long athleteId){
-        return repo.findAll().stream()
-                .filter(t -> t.getAthlete()!=null && t.getAthlete().getId().equals(athleteId))
-                .sorted(Comparator.comparing(Training::getFecha))
-                .toList();
+    private final AthleteService athleteService;
+    private final TrainingService trainingService;
+
+    public StatsController(AthleteService athleteService,
+                           TrainingService trainingService) {
+        this.athleteService = athleteService;
+        this.trainingService = trainingService;
     }
 
-    @GetMapping("/resumen/{athleteId}")
-    public Map<String,Object> resumen(@PathVariable Long athleteId){
-        List<Training> list = repo.findAll().stream()
-                .filter(t -> t.getAthlete()!=null && t.getAthlete().getId().equals(athleteId)).toList();
-        DoubleSummaryStatistics stats = list.stream()
-                .map(Training::getValor).filter(v->v!=null).mapToDouble(Double::doubleValue).summaryStatistics();
-        double mejor = list.stream().map(Training::getValor).filter(v->v!=null).min(Double::compare).orElse(0.0);
-        long nac = list.stream().filter(t->"nacional".equalsIgnoreCase(t.getUbicacion())).count();
-        long inter = list.stream().filter(t->"internacional".equalsIgnoreCase(t.getUbicacion())).count();
-        return Map.of("promedio", stats.getAverage(), "mejorMarca", mejor, "nacional", nac, "internacional", inter);
+    // ✔ GET /api/estadisticas/atleta/{id}
+    // Estadísticas generales de un atleta
+    @GetMapping("/atleta/{id}")
+    public ResponseEntity<AthleteStatsDto> statsForAthlete(@PathVariable("id") Long athleteId) {
+        Athlete athlete = athleteService.findById(athleteId);
+        List<Training> trainings = trainingService.findByAthleteId(athleteId);
+
+        AthleteStatsDto dto = buildStats(athlete, trainings);
+        return ResponseEntity.ok(dto);
+    }
+
+    // Método privado que calcula las estadísticas
+    private AthleteStatsDto buildStats(Athlete athlete, List<Training> trainings) {
+        AthleteStatsDto dto = new AthleteStatsDto();
+
+        dto.setAthleteId(athlete.getId());
+        dto.setNombre(athlete.getNombre());
+        dto.setDisciplina(athlete.getDisciplina());
+
+        long total = trainings.size();
+        dto.setTotalEntrenamientos(total);
+
+        if (total == 0) {
+            dto.setPromedioValor(0.0);
+            dto.setMejorMarca(0.0);
+            dto.setPeorMarca(0.0);
+            dto.setTotalNacionales(0);
+            dto.setTotalInternacionales(0);
+            dto.setPromedioNacionales(0.0);
+            dto.setPromedioInternacionales(0.0);
+            return dto;
+        }
+
+        double sum = 0.0;
+        double max = Double.NEGATIVE_INFINITY;
+        double min = Double.POSITIVE_INFINITY;
+
+        long totalNac = 0;
+        long totalInt = 0;
+        double sumNac = 0.0;
+        double sumInt = 0.0;
+
+        for (Training t : trainings) {
+            double v = (t.getValor() != null) ? t.getValor() : 0.0;
+            sum += v;
+            if (v > max) max = v;
+            if (v < min) min = v;
+
+            if ("internacional".equalsIgnoreCase(t.getUbicacion())) {
+                totalInt++;
+                sumInt += v;
+            } else { // por defecto lo tratamos como nacional
+                totalNac++;
+                sumNac += v;
+            }
+        }
+
+        dto.setPromedioValor(sum / total);
+        dto.setMejorMarca(max);
+        dto.setPeorMarca(min);
+
+        dto.setTotalNacionales(totalNac);
+        dto.setTotalInternacionales(totalInt);
+
+        dto.setPromedioNacionales(totalNac > 0 ? (sumNac / totalNac) : 0.0);
+        dto.setPromedioInternacionales(totalInt > 0 ? (sumInt / totalInt) : 0.0);
+
+        return dto;
     }
 }

@@ -1,0 +1,7 @@
+id,fecha,tipo,valor,ubicacion,pais,athlete_id
+1,2024-08-01,resistencia,12.5,nacional,,1
+2,2024-08-15,fuerza,180.0,nacional,,3
+3,2024-09-03,tecnica,9.7,internacional,Mexico,2
+4,2024-10-11,resistencia,11.8,internacional,USA,1
+5,2024-11-01,fuerza,185.0,nacional,,3
+6,2024-11-02,tecnica,9.5,nacional,,2

@@ -3,19 +3,26 @@ package com.atletas.model;
 import jakarta.persistence.*;
 import lombok.Data;
 
-@Data
 @Entity
+@Data
 public class Payroll {
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    // Atleta al que pertenece esta fila de planilla
     @ManyToOne
+    @JoinColumn(name = "athlete_id")
     private Athlete athlete;
 
-    private Integer totalEntrenamientos;
-    private Double bonificacionExtranjero;
-    private Double bonificacionMejora;
-    private Double pagoTotal;
+    // Año y mes de la planilla
+    private int year;
+    private int month;
 
-    private String mes; // YYYY-MM
+    // Componentes del pago
+    private double basePay;
+    private double foreignBonus;
+    private double bestMarkBonus;
+    private double totalPay;
 }

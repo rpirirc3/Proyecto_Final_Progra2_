@@ -1,4 +1,5 @@
 package com.atletas.model;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 
 import jakarta.persistence.*;
 import lombok.Data;
@@ -18,5 +19,7 @@ public class Training {
 
     @ManyToOne
     @JoinColumn(name = "athlete_id")
+    @JsonIgnore
     private Athlete athlete;
+
 }

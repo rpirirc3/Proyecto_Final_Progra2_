@@ -2,6 +2,7 @@ package com.atletas.controller;
 
 import com.atletas.model.Athlete;
 import com.atletas.service.AthleteService;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -9,29 +10,45 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/atletas")
+@RequiredArgsConstructor
 public class AthleteController {
+
     private final AthleteService service;
 
-    public AthleteController(AthleteService service){ this.service = service; }
-
+    // GET /api/atletas  -> lista todos los atletas
     @GetMapping
-    public List<Athlete> list(){ return service.findAll(); }
-
-    @GetMapping("/{id}")
-    public Athlete get(@PathVariable Long id){ return service.findById(id); }
-
-    @PostMapping
-    public Athlete create(@RequestBody Athlete a){ return service.save(a); }
-
-    @PutMapping("/{id}")
-    public Athlete update(@PathVariable Long id, @RequestBody Athlete a){
-        a.setId(id);
-        return service.save(a);
+    public ResponseEntity<List<Athlete>> list() {
+        List<Athlete> atletas = service.findAll();
+        return ResponseEntity.ok(atletas);
     }
 
+    // GET /api/atletas/{id}  -> obtiene un atleta por id
+    @GetMapping("/{id}")
+    public ResponseEntity<Athlete> get(@PathVariable("id") Long id) {
+        Athlete athlete = service.findById(id);
+        return ResponseEntity.ok(athlete);
+    }
+
+    // POST /api/atletas  -> crea un atleta
+    @PostMapping
+    public ResponseEntity<Athlete> create(@RequestBody Athlete a) {
+        Athlete saved = service.save(a);
+        return ResponseEntity.ok(saved);
+    }
+
+    // PUT /api/atletas/{id}  -> actualiza un atleta
+    @PutMapping("/{id}")
+    public ResponseEntity<Athlete> update(@PathVariable("id") Long id,
+                                          @RequestBody Athlete a) {
+        a.setId(id);
+        Athlete updated = service.save(a);
+        return ResponseEntity.ok(updated);
+    }
+
+    // DELETE /api/atletas/{id}  -> elimina un atleta
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable Long id){
-        service.delete(id);
+    public ResponseEntity<Void> delete(@PathVariable("id") Long id) {
+        service.deleteById(id);
         return ResponseEntity.noContent().build();
     }
 }
